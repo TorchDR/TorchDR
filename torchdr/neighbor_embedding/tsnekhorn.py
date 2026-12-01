@@ -177,6 +177,8 @@ class TSNEkhorn(NeighborEmbedding):
                 device=device,
                 backend=backend,
                 verbose=verbose,
+                sparsity=False,
+                distributed=distributed,
             )
         affinity_out = SinkhornAffinity(
             metric="sqeuclidean",

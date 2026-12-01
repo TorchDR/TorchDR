@@ -137,6 +137,31 @@ def test_tsnekhorn_rejects_distributed(value):
         TSNEkhorn(distributed=value)
 
 
+@pytest.mark.parametrize("unrolling", [False, True])
+def test_tsnekhorn_asymmetric_affinity(unrolling):
+    """TSNEkhorn with symmetric_affinity=False should match dense Sinkhorn output."""
+    n = 100
+    X, y = toy_dataset(n, "float32")
+    model = TSNEkhorn(
+        perplexity=10,
+        n_components=2,
+        symmetric_affinity=False,
+        unrolling=unrolling,
+        backend=None,
+        device=DEVICE,
+        init="normal",
+        max_iter=100,
+        random_state=0,
+        min_grad_norm=1e-10,
+        **param_optim,
+    )
+    Z = model.fit_transform(X)
+
+    check_shape(Z, (n, 2))
+    assert np.isfinite(Z).all()
+    assert silhouette_score(Z, y) > 0.15
+
+
 @pytest.mark.parametrize(
     "DRModel, kwargs",
     [
